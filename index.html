@@ -1,818 +1,450 @@
-          <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>METRIC - Planner de Treino</title>
-    
-    <!-- Importando Tailwind CSS para estilização utilitária rápida -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Importando Lucide Icons via CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    
-    <!-- Importando Plus Jakarta Sans como base para simular a PP Telegraf -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>METRIC. — Foco Total</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        /* Customizando a tipografia para mimetizar a PP Telegraf (geométrica, condensada, moderna) */
         body {
-            font-family: 'PP Telegraf', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            letter-spacing: -0.03em;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: #09090b;
-            color: #fafafa;
+            -webkit-tap-highlight-color: transparent;
         }
-
-        /* Ajustes finos de peso e tracking para emular o design característico da Telegraf */
-        h1, h2, h3, h4, .font-telegraf {
-            letter-spacing: -0.04em;
-            font-weight: 800;
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
         }
-
-        /* Ocultando barras de rolagem mas mantendo a funcionalidade */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
+        ::-webkit-scrollbar-track {
+            background: #09090b;
         }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 3px;
         }
-
-/* Scrollbar para WebKit (Chrome, Safari, Edge, Opera) */
-::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-}
-
-/* Track (trilha da scrollbar) */
-::-webkit-scrollbar-track {
-    background: #0c0c0c;
-    border-radius: 10px;
-    border: 1px solid #1a1a1a;
-}
-
-/* Thumb (alça da scrollbar) */
-::-webkit-scrollbar-thumb {
-    background: linear-gradient(135deg, #c20000, #8b0000);
-    border-radius: 10px;
-    transition: all 0.3s ease;
-}
-
-/* Thumb ao passar o mouse */
-::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(135deg, #e00000, #c20000);
-    cursor: pointer;
-}
-
-/* Thumb quando está sendo arrastado (active) */
-::-webkit-scrollbar-thumb:active {
-    background: linear-gradient(135deg, #ff1a1a, #e00000);
-}
-
-/* Corner (canto quando ambas scrollbars aparecem) */
-::-webkit-scrollbar-corner {
-    background: #0c0c0c;
-    border: 1px solid #1a1a1a;
-}
-
-/* Scrollbar para Firefox */
-* {
-    scrollbar-width: thin;
-    scrollbar-color: #c20000 #0c0c0c;
-}
-
-/* Estilização adicional para o container principal */
-.container {
-    scrollbar-width: thin;
-    scrollbar-color: #c20000 #0c0c0c;
-}
-
-/* Para áreas específicas com overflow (como modais ou cards) */
-.teste-card,
-.student-info,
-.results-area,
-.strategy-box,
-.footer {
-    scrollbar-width: thin;
-    scrollbar-color: #c20000 #0c0c0c;
-}
-
-/* Ajuste fino para WebKit em elementos específicos */
-.teste-card::-webkit-scrollbar,
-.student-info::-webkit-scrollbar,
-.results-area::-webkit-scrollbar,
-.strategy-box::-webkit-scrollbar,
-.footer::-webkit-scrollbar {
-    width: 6px;
-}
-
-/* Efeito de glow na scrollbar quando em foco */
-::-webkit-scrollbar-thumb {
-    box-shadow: 0 0 5px rgba(194, 0, 0, 0.3);
-}
-
-::-webkit-scrollbar-thumb:hover {
-    box-shadow: 0 0 8px rgba(194, 0, 0, 0.5);
-}
-
-/* Estilo para quando a página está sendo rolada (opcional) */
-body:active::-webkit-scrollbar-thumb {
-    background: linear-gradient(135deg, #ff3333, #c20000);
-}
-        /* Estilo para as transições de abas */
-        .tab-content {
-            display: none;
-        }
-        .tab-content.active {
-            display: block;
-        }
-        
-        /* Efeito de brilho sutil estilo HUD de academia moderna em vermelho */
-        .neon-border-glow {
-            box-shadow: 0 0 15px rgba(239, 68, 68, 0.1);
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden">
+<body class="text-zinc-100 min-h-screen flex bg-[#09090b]">
 
-    <!-- Sidebar Desktop -->
-    <aside class="hidden md:flex flex-col w-64 bg-zinc-950 border-r border-zinc-800 p-6 shrink-0 h-screen sticky top-0 justify-between">
+    <aside class="hidden md:flex flex-col w-64 bg-zinc-950 border-r border-zinc-900 p-6 justify-between shrink-0">
         <div class="space-y-8">
-            <!-- Branding -->
-            <div class="flex items-center space-x-3">
-                <div class="w-8 h-8 rounded-lg bg-red-600 flex items-center justify-center text-white font-black">
-                    <i data-lucide="activity" class="w-5 h-5"></i>
+            <div class="flex items-center space-x-2 px-2">
+                <div class="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center shadow-lg shadow-red-600/20">
+                    <i data-lucide="activity" class="w-4 h-4 text-white"></i>
                 </div>
-                <span class="text-xl tracking-tighter uppercase font-telegraf">METRIC.</span>
+                <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent">METRIC<span class="text-red-500">.</span></span>
             </div>
 
-            <!-- Links de Navegação Desktop -->
             <nav class="space-y-1">
-                <button onclick="switchTab('dashboard')" id="nav-dash-dt" class="nav-item-desktop w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition bg-red-600 text-white font-semibold">
+                <button onclick="switchTab('hoje')" class="nav-item-desktop w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition bg-red-950/40 border border-red-500/30 text-red-500 font-semibold text-sm">
                     <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
                     <span>Hoje</span>
                 </button>
-                <button onclick="switchTab('cronograma')" id="nav-crono-dt" class="nav-item-desktop w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition text-zinc-400 hover:text-white hover:bg-zinc-900 font-medium">
+                <button onclick="switchTab('calendario')" class="nav-item-desktop w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition text-zinc-400 hover:text-white hover:bg-zinc-900 font-medium text-sm">
                     <i data-lucide="calendar" class="w-5 h-5"></i>
                     <span>Cronograma</span>
                 </button>
-                <button onclick="switchTab('exercicios')" id="nav-exer-dt" class="nav-item-desktop w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition text-zinc-400 hover:text-white hover:bg-zinc-900 font-medium">
+                <button onclick="switchTab('exercicios')" class="nav-item-desktop w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition text-zinc-400 hover:text-white hover:bg-zinc-900 font-medium text-sm">
                     <i data-lucide="dumbbell" class="w-5 h-5"></i>
                     <span>Exercícios</span>
                 </button>
-                <button onclick="switchTab('progresso')" id="nav-prog-dt" class="nav-item-desktop w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition text-zinc-400 hover:text-white hover:bg-zinc-900 font-medium">
+                <button onclick="switchTab('metricas')" class="nav-item-desktop w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition text-zinc-400 hover:text-white hover:bg-zinc-900 font-medium text-sm">
                     <i data-lucide="trending-up" class="w-5 h-5"></i>
-                    <span>Estatísticas</span>
+                    <span>Métricas</span>
                 </button>
             </nav>
         </div>
 
-        <!-- Perfil rápido inferior no Desktop -->
-        <div class="border-t border-zinc-800 pt-6 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-full bg-zinc-800 border-2 border-red-500 flex items-center justify-center font-telegraf text-sm">
-                    TC
-                </div>
-                <div>
-                    <p class="text-sm font-semibold text-white">Thiago Costa</p>
-                    <p class="text-xs text-zinc-500">Nível 4 • Atleta</p>
-                </div>
+        <div class="flex items-center space-x-3 p-2 bg-zinc-900/40 border border-zinc-900 rounded-xl">
+            <div class="w-10 h-10 bg-gradient-to-tr from-red-600 to-orange-500 rounded-lg flex items-center justify-center text-white font-bold text-sm shadow-md shadow-red-600/10">
+                TC
             </div>
-            <button class="text-zinc-500 hover:text-white transition">
-                <i data-lucide="settings" class="w-5 h-5"></i>
-            </button>
+            <div class="flex flex-col min-w-0">
+                <span class="text-sm font-semibold text-zinc-200 truncate">Caleb</span>
+                <span class="text-xs text-zinc-500 truncate">Software Engineer</span>
+            </div>
         </div>
     </aside>
 
-    <!-- Mobile Header -->
-    <header class="md:hidden w-full bg-zinc-950 border-b border-zinc-800 px-6 py-4 flex items-center justify-between sticky top-0 z-40">
-        <div class="flex items-center space-x-2">
-            <div class="w-7 h-7 rounded bg-red-600 flex items-center justify-center text-white font-black">
-                <i data-lucide="activity" class="w-4 h-4"></i>
-            </div>
-            <span class="text-lg tracking-tighter uppercase font-telegraf">METRIC.</span>
-        </div>
-        <div class="flex items-center space-x-4">
-            <div class="w-8 h-8 rounded-full bg-zinc-800 border border-red-500 flex items-center justify-center font-telegraf text-xs">
-                TC
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Content Area -->
-    <main class="flex-1 overflow-y-auto pb-24 md:pb-8">
+    <main class="flex-1 flex flex-col min-w-0 relative pb-24 md:pb-6">
         
-        <!-- Conteúdo: TAB DASHBOARD (HOJE) -->
-        <div id="tab-dashboard" class="tab-content active px-6 py-6 max-w-5xl mx-auto space-y-8">
+        <header class="w-full bg-zinc-950/50 backdrop-blur-md border-b border-zinc-900 px-6 py-4 flex items-center justify-between sticky top-0 z-40">
+            <div class="flex items-center space-x-3 md:hidden">
+                <div class="w-7 h-7 bg-red-600 rounded-md flex items-center justify-center">
+                    <i data-lucide="activity" class="w-3.5 h-3.5 text-white"></i>
+                </div>
+                <span class="text-lg font-bold tracking-tight">METRIC.</span>
+            </div>
+            <div class="hidden md:block">
+                <h1 class="text-xl font-bold tracking-tight text-zinc-100">Painel Operacional</h1>
+            </div>
             
-            <!-- Saudação e Data -->
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h1 class="text-3xl md:text-4xl uppercase font-telegraf text-white">FORÇA DIÁRIA</h1>
-                    <p class="text-zinc-400 font-medium mt-1">Terça-feira, 9 de Junho de 2026</p>
-                </div>
-                
-                <!-- Status rápidos -->
-                <div class="flex gap-2">
-                    <span class="bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-zinc-300">
-                        <i data-lucide="flame" class="w-4 h-4 text-red-500"></i>
-                        STREAK: 12 DIAS
-                    </span>
-                    <span class="bg-red-500/10 border border-red-500/20 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-red-500">
-                        <i data-lucide="award" class="w-4 h-4"></i>
-                        MODO HARD
-                    </span>
-                </div>
+            <div class="flex items-center space-x-2">
+                <span class="bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-zinc-300">
+                    <i data-lucide="flame" class="w-4 h-4 text-red-500"></i>
+                    STREAK: 12 DIAS
+                </span>
+                <span class="bg-red-950/40 border border-red-500/20 px-3 py-1.5 rounded-lg text-xs font-semibold text-red-400 flex items-center gap-1.5">
+                    <i data-lucide="shield" class="w-4 h-4"></i>
+                    MODO HARD
+                </span>
             </div>
+        </header>
 
-            <!-- Cards de Métricas Principais -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-6 overflow-y-auto flex-1 max-w-7xl w-full mx-auto space-y-6">
+            
+            <div id="tab-hoje" class="tab-content space-y-6 active">
                 
-                <div class="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-4 flex flex-col justify-between h-32 relative overflow-hidden group hover:border-zinc-700 transition">
-                    <div class="text-zinc-400 flex items-center justify-between">
-                        <span class="text-xs uppercase font-semibold">Treino Concluído</span>
-                        <i data-lucide="check-circle-2" class="w-4 h-4 text-red-500"></i>
-                    </div>
-                    <div class="mt-4">
-                        <div class="text-2xl font-telegraf text-white">PEITO & TRÍCEPS</div>
-                        <p class="text-xs text-red-500 font-medium mt-0.5">Foco em hipertrofia</p>
-                    </div>
-                </div>
-
-                <div class="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-4 flex flex-col justify-between h-32 relative overflow-hidden hover:border-zinc-700 transition">
-                    <div class="text-zinc-400 flex items-center justify-between">
-                        <span class="text-xs uppercase font-semibold">Calorias Estimadas</span>
-                        <i data-lucide="zap" class="w-4 h-4 text-amber-500"></i>
-                    </div>
-                    <div class="mt-4">
-                        <div class="text-3xl font-telegraf text-white">640 <span class="text-xs text-zinc-500">KCAL</span></div>
-                        <p class="text-xs text-zinc-500 mt-0.5">Meta: 600 kcal</p>
-                    </div>
-                </div>
-
-                <div class="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-4 flex flex-col justify-between h-32 relative overflow-hidden hover:border-zinc-700 transition">
-                    <div class="text-zinc-400 flex items-center justify-between">
-                        <span class="text-xs uppercase font-semibold">Duração Ativa</span>
-                        <i data-lucide="timer" class="w-4 h-4 text-sky-400"></i>
-                    </div>
-                    <div class="mt-4">
-                        <div class="text-3xl font-telegraf text-white">52 <span class="text-xs text-zinc-500">MIN</span></div>
-                        <p class="text-xs text-zinc-500 mt-0.5">Descanso médio: 60s</p>
-                    </div>
-                </div>
-
-                <div class="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-4 flex flex-col justify-between h-32 relative overflow-hidden hover:border-zinc-700 transition">
-                    <div class="text-zinc-400 flex items-center justify-between">
-                        <span class="text-xs uppercase font-semibold">Carga Acumulada</span>
-                        <i data-lucide="weight" class="w-4 h-4 text-purple-400"></i>
-                    </div>
-                    <div class="mt-4">
-                        <div class="text-3xl font-telegraf text-white">2.8 <span class="text-xs text-zinc-500">TON</span></div>
-                        <p class="text-xs text-red-500 font-medium mt-0.5">+4% que terça passada</p>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Layout em Duas Colunas para Info e Atividade -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                
-                <!-- Treino Ativo de Hoje (Esquerda) -->
-                <div class="lg:col-span-2 bg-zinc-900 border border-zinc-800 rounded-3xl p-6 space-y-6 neon-border-glow">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center space-x-3">
-                            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
-                            <span class="text-xs uppercase font-semibold tracking-wider text-red-500">Treino Planejado para Hoje</span>
-                        </div>
-                        <span class="text-xs font-semibold text-zinc-500">SESSÃO A</span>
-                    </div>
-
-                    <div class="space-y-2">
-                        <h2 class="text-3xl uppercase font-telegraf text-white leading-tight">EMPUXÃO MÁXIMO (PEITO & OMBRO)</h2>
-                        <p class="text-zinc-400 text-sm">Estrutura de alta intensidade focando em porção clavicular e deltoide lateral.</p>
-                    </div>
-
-                    <div class="border-t border-zinc-800 pt-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="text-xs font-semibold text-zinc-400 uppercase">Exercícios Planejados (5)</span>
-                            <span class="text-xs text-zinc-500">Estimativa: 50 min</span>
-                        </div>
-
-                        <!-- Lista resumida de exercícios planejados para hoje -->
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between bg-zinc-950 p-3 rounded-xl border border-zinc-800">
-                                <div class="flex items-center space-x-3">
-                                    <span class="text-xs font-telegraf text-zinc-500">01</span>
-                                    <div>
-                                        <p class="text-sm font-semibold text-white">Supino Reto com Barra</p>
-                                        <p class="text-xs text-zinc-500">4 séries x 8-10 reps • Carga teto 80kg</p>
-                                    </div>
-                                </div>
-                                <i data-lucide="play" class="w-4 h-4 text-red-500"></i>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <div class="lg:col-span-2 bg-zinc-950 border border-zinc-900 rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between min-h-[220px]">
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-red-600/5 rounded-full blur-3xl pointer-events-none"></div>
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-xs font-bold uppercase tracking-wider text-zinc-500">Treino Planejado para Hoje</span>
+                                <span class="bg-emerald-950/50 border border-emerald-500/20 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Ativo
+                                </span>
                             </div>
-
-                            <div class="flex items-center justify-between bg-zinc-950 p-3 rounded-xl border border-zinc-800">
-                                <div class="flex items-center space-x-3">
-                                    <span class="text-xs font-telegraf text-zinc-500">02</span>
-                                    <div>
-                                        <p class="text-sm font-semibold text-white">Desenvolvimento Militar Halteres</p>
-                                        <p class="text-xs text-zinc-500">4 séries x 10 reps • Carga teto 24kg</p>
-                                    </div>
-                                </div>
-                                <i data-lucide="play" class="w-4 h-4 text-red-500"></i>
-                            </div>
-
-                            <div class="flex items-center justify-between bg-zinc-950 p-3 rounded-xl border border-zinc-800">
-                                <div class="flex items-center space-x-3">
-                                    <span class="text-xs font-telegraf text-zinc-500">03</span>
-                                    <div>
-                                        <p class="text-sm font-semibold text-white">Crucifixo Inclinado no Cabo</p>
-                                        <p class="text-xs text-zinc-500">3 séries x 12 reps • Pico de contração</p>
-                                    </div>
-                                </div>
-                                <i data-lucide="play" class="w-4 h-4 text-red-500"></i>
-                            </div>
+                            <h2 id="selected-day-title" class="text-2xl md:text-3xl font-black tracking-tight text-white mb-2">PEITO & TRÍCEPS</h2>
+                            <p class="text-sm text-zinc-400 flex items-center gap-1.5">
+                                <i data-lucide="target" class="w-4 h-4 text-red-500"></i> Foco em hipertrofia e progressão de carga tensionadora.
+                            </p>
                         </div>
+                        <div class="flex flex-wrap gap-2 mt-6 pt-4 border-t border-zinc-900">
+                            <button onclick="openModal('modal-executar-treino')" class="bg-red-600 hover:bg-red-700 active:scale-[0.98] transition px-4 py-2 rounded-xl text-xs font-bold text-white flex items-center gap-1.5 shadow-md shadow-red-600/10">
+                                <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Iniciar Sessão
+                            </button>
+                            <button onclick="switchTab('calendario')" class="bg-zinc-900 hover:bg-zinc-800 transition px-4 py-2 rounded-xl text-xs font-semibold text-zinc-300 border border-zinc-800">
+                                Ver Cronograma
+                            </button>
+                        </div>
+                    </div>
 
-                        <!-- Botão de Ação -->
-                        <button onclick="switchTab('cronograma')" class="w-full mt-6 bg-red-600 hover:bg-red-500 text-white font-telegraf text-sm py-4 rounded-xl uppercase tracking-wider transition font-black flex items-center justify-center space-x-2">
-                            <span>INICIAR SESSÃO DE TREINO</span>
-                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    <div class="bg-zinc-950 border border-zinc-900 rounded-2xl p-6 flex flex-col justify-between min-h-[220px]">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-xs font-bold uppercase tracking-wider text-zinc-500">Controle de Hidratação</span>
+                                <i data-lucide="droplet" class="w-4 h-4 text-blue-500"></i>
+                            </div>
+                            <div class="flex items-baseline space-x-1 mb-2">
+                                <h3 id="water-count" class="text-3xl font-bold tracking-tight text-white">0.0 <span class="text-xs text-zinc-500">/ 3.0 L</span></h3>
+                            </div>
+                            <div class="w-full bg-zinc-900 h-2 rounded-full overflow-hidden mb-2 border border-zinc-800">
+                                <div id="water-bar" class="bg-blue-600 h-full transition-all duration-500 ease-out shadow-[0_0_10px_rgba(37,99,235,0.3)]" style="width: 0%"></div>
+                            </div>
+                            <span id="water-percentage" class="text-xs text-zinc-400 font-medium">0% da Meta Diária</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5 mt-4">
+                            <button onclick="addWater(250)" class="bg-zinc-900 hover:bg-zinc-800 active:scale-95 transition py-2 rounded-xl text-[11px] font-bold text-zinc-200 border border-zinc-800 flex flex-col items-center gap-0.5">
+                                <span>+250ml</span>
+                                <span class="text-[9px] text-zinc-500 font-normal">Copo</span>
+                            </button>
+                            <button onclick="addWater(500)" class="bg-zinc-900 hover:bg-zinc-800 active:scale-95 transition py-2 rounded-xl text-[11px] font-bold text-zinc-200 border border-zinc-800 flex flex-col items-center gap-0.5">
+                                <span>+500ml</span>
+                                <span class="text-[9px] text-zinc-500 font-normal">Garrafa</span>
+                            </button>
+                            <button onclick="resetWater()" class="bg-zinc-900 hover:bg-red-950/30 hover:border-red-900/50 hover:text-red-400 active:scale-95 transition py-2 rounded-xl text-[11px] font-bold text-zinc-400 border border-zinc-800 flex flex-col items-center justify-center">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-zinc-950 border border-zinc-900 p-4 rounded-xl flex items-center space-x-3.5">
+                        <div class="w-10 h-10 rounded-lg bg-orange-950/30 border border-orange-500/20 flex items-center justify-center text-orange-500">
+                            <i data-lucide="zap" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 block">Calorias Estimadas</span>
+                            <span class="text-lg font-bold text-white tracking-tight">640 <span class="text-xs font-normal text-zinc-500">kcal</span></span>
+                        </div>
+                    </div>
+                    <div class="bg-zinc-950 border border-zinc-900 p-4 rounded-xl flex items-center space-x-3.5">
+                        <div class="w-10 h-10 rounded-lg bg-cyan-950/30 border border-cyan-500/20 flex items-center justify-center text-cyan-500">
+                            <i data-lucide="clock" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 block">Duração Ativa</span>
+                            <span class="text-lg font-bold text-white tracking-tight">52 <span class="text-xs font-normal text-zinc-500">min</span></span>
+                        </div>
+                    </div>
+                    <div class="bg-zinc-950 border border-zinc-900 p-4 rounded-xl flex items-center space-x-3.5">
+                        <div class="w-10 h-10 rounded-lg bg-purple-950/30 border border-purple-500/20 flex items-center justify-center text-purple-500">
+                            <i data-lucide="weight" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 block">Carga Acumulada</span>
+                            <span class="text-lg font-bold text-white tracking-tight">2.8 <span class="text-xs font-normal text-zinc-500">Ton</span></span>
+                        </div>
+                    </div>
+                    <div class="bg-zinc-950 border border-zinc-900 p-4 rounded-xl flex items-center space-x-3.5">
+                        <div class="w-10 h-10 rounded-lg bg-emerald-950/30 border border-emerald-500/20 flex items-center justify-center text-emerald-500">
+                            <i data-lucide="pill" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 block">Suplementação</span>
+                            <span class="text-sm font-bold text-emerald-400 tracking-tight flex items-center gap-1 mt-0.5">
+                                <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> 100% OK
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-zinc-950 border border-zinc-900 rounded-2xl p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="text-sm font-bold uppercase tracking-wider text-zinc-400">Suplementação Avançada</h4>
+                        <button onclick="openModal('modal-suplemento')" class="text-xs font-semibold text-red-500 hover:text-red-400 transition flex items-center gap-1">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Registrar Consumo
                         </button>
                     </div>
-                </div>
-
-                <!-- Painel de Hidratação e Metas Rápidas (Direita) -->
-                <div class="space-y-6">
-                    <!-- Hidratação -->
-                    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="text-xs font-semibold text-zinc-400 uppercase">Controle de Água</span>
-                            <i data-lucide="droplet" class="w-4 h-4 text-sky-400"></i>
-                        </div>
-                        <div class="space-y-4">
-                            <div class="flex items-baseline justify-between">
-                                <span class="text-3xl font-telegraf text-white" id="water-count">1.5 <span class="text-xs text-zinc-500">/ 3.5 L</span></span>
-                                <span class="text-xs text-zinc-500 font-semibold" id="water-percentage">42% da Meta</span>
-                            </div>
-                            <div class="w-full bg-zinc-950 rounded-full h-2 overflow-hidden border border-zinc-800">
-                                <div class="bg-sky-400 h-full rounded-full transition-all duration-300" id="water-bar" style="width: 42%;"></div>
-                            </div>
-                            <!-- Copos para interação rápida de teste -->
-                            <div class="grid grid-cols-4 gap-2 pt-2">
-                                <button onclick="addWater(250)" class="bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 p-2.5 rounded-xl text-xs text-zinc-300 flex flex-col items-center justify-center transition">
-                                    <span class="font-telegraf font-bold text-sky-400">+250ml</span>
-                                </button>
-                                <button onclick="addWater(500)" class="bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 p-2.5 rounded-xl text-xs text-zinc-300 flex flex-col items-center justify-center transition">
-                                    <span class="font-telegraf font-bold text-sky-400">+500ml</span>
-                                </button>
-                                <button onclick="addWater(750)" class="bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 p-2.5 rounded-xl text-xs text-zinc-300 flex flex-col items-center justify-center transition">
-                                    <span class="font-telegraf font-bold text-sky-400">+750ml</span>
-                                </button>
-                                <button onclick="resetWater()" class="bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 p-2.5 rounded-xl text-xs text-zinc-500 flex flex-col items-center justify-center transition">
-                                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Foco do dia nutricional -->
-                    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="text-xs font-semibold text-zinc-400 uppercase">Suplementação Hoje</span>
-                            <i data-lucide="pill" class="w-4 h-4 text-purple-400"></i>
-                        </div>
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between p-3 rounded-xl bg-zinc-950 border border-zinc-800">
-                                <span class="text-xs font-semibold text-zinc-300">Creatina (5g)</span>
-                                <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-semibold border border-emerald-500/20">CONSUMIDO</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 rounded-xl bg-zinc-950 border border-zinc-800">
-                                <span class="text-xs font-semibold text-zinc-300">Beta-Alanina (3g)</span>
-                                <span class="text-xs px-2.5 py-0.5 rounded-full bg-zinc-850 text-zinc-500 font-semibold border border-zinc-800">PÓS-TREINO</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 rounded-xl bg-zinc-950 border border-zinc-800">
-                                <span class="text-xs font-semibold text-zinc-300">Whey Protein (30g)</span>
-                                <span class="text-xs px-2.5 py-0.5 rounded-full bg-zinc-850 text-zinc-500 font-semibold border border-zinc-800">PÓS-TREINO</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- Conteúdo: TAB CRONOGRAMA -->
-        <div id="tab-cronograma" class="tab-content px-6 py-6 max-w-5xl mx-auto space-y-8">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h1 class="text-3xl uppercase font-telegraf text-white">SEMANA ATUAL</h1>
-                    <p class="text-zinc-400 text-sm mt-1">Planeje e visualize sua distribuição de estímulos musculares.</p>
-                </div>
-                
-                <button onclick="openModal('modal-novo-treino')" class="bg-red-600 hover:bg-red-500 text-white font-telegraf text-xs px-4 py-2.5 rounded-xl uppercase tracking-wider transition font-black flex items-center gap-2">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    Planejar Nova Sessão
-                </button>
-            </div>
-
-            <!-- Seletor de Dias da Semana -->
-            <div class="grid grid-cols-7 gap-2 md:gap-3">
-                <button onclick="selectDay('seg')" id="day-seg" class="day-btn bg-zinc-900 border border-zinc-800 hover:border-zinc-700 p-3 rounded-xl flex flex-col items-center justify-center transition">
-                    <span class="text-[10px] text-zinc-500 uppercase font-semibold">SEG</span>
-                    <span class="text-lg font-telegraf text-white mt-1">08</span>
-                    <span class="w-1.5 h-1.5 rounded-full bg-zinc-700 mt-1"></span>
-                </button>
-                <button onclick="selectDay('ter')" id="day-ter" class="day-btn bg-zinc-900 border border-red-500/50 p-3 rounded-xl flex flex-col items-center justify-center transition shadow-[0_0_10px_rgba(239,68,68,0.15)]">
-                    <span class="text-[10px] text-red-500 uppercase font-semibold">TER</span>
-                    <span class="text-lg font-telegraf text-white mt-1">09</span>
-                    <span class="w-1.5 h-1.5 rounded-full bg-red-500 mt-1"></span>
-                </button>
-                <button onclick="selectDay('qua')" id="day-qua" class="day-btn bg-zinc-900 border border-zinc-800 hover:border-zinc-700 p-3 rounded-xl flex flex-col items-center justify-center transition">
-                    <span class="text-[10px] text-zinc-500 uppercase font-semibold">QUA</span>
-                    <span class="text-lg font-telegraf text-white mt-1">10</span>
-                    <span class="w-1.5 h-1.5 rounded-full bg-zinc-700 mt-1"></span>
-                </button>
-                <button onclick="selectDay('qui')" id="day-qui" class="day-btn bg-zinc-900 border border-zinc-800 hover:border-zinc-700 p-3 rounded-xl flex flex-col items-center justify-center transition">
-                    <span class="text-[10px] text-zinc-500 uppercase font-semibold">QUI</span>
-                    <span class="text-lg font-telegraf text-white mt-1">11</span>
-                    <span class="w-1.5 h-1.5 rounded-full bg-purple-500 mt-1"></span>
-                </button>
-                <button onclick="selectDay('sex')" id="day-sex" class="day-btn bg-zinc-900 border border-zinc-800 hover:border-zinc-700 p-3 rounded-xl flex flex-col items-center justify-center transition">
-                    <span class="text-[10px] text-zinc-500 uppercase font-semibold">SEX</span>
-                    <span class="text-lg font-telegraf text-white mt-1">12</span>
-                    <span class="w-1.5 h-1.5 rounded-full bg-zinc-700 mt-1"></span>
-                </button>
-                <button onclick="selectDay('sab')" id="day-sab" class="day-btn bg-zinc-900 border border-zinc-800 hover:border-zinc-700 p-3 rounded-xl flex flex-col items-center justify-center transition">
-                    <span class="text-[10px] text-zinc-500 uppercase font-semibold">SÁB</span>
-                    <span class="text-lg font-telegraf text-white mt-1">13</span>
-                    <span class="w-1.5 h-1.5 rounded-full bg-red-500 mt-1"></span>
-                </button>
-                <button onclick="selectDay('dom')" id="day-dom" class="day-btn bg-zinc-900 border border-zinc-800 hover:border-zinc-700 p-3 rounded-xl flex flex-col items-center justify-center transition">
-                    <span class="text-[10px] text-zinc-500 uppercase font-semibold">DOM</span>
-                    <span class="text-lg font-telegraf text-white mt-1">14</span>
-                    <span class="w-1.5 h-1.5 rounded-full bg-zinc-700 mt-1"></span>
-                </button>
-            </div>
-
-            <!-- Detalhes do Dia Selecionado -->
-            <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 space-y-6">
-                <div class="flex items-center justify-between border-b border-zinc-800 pb-4">
-                    <div>
-                        <span class="text-xs font-semibold text-red-500 uppercase tracking-widest">SESSÃO DA TERÇA</span>
-                        <h3 class="text-xl font-telegraf text-white mt-1" id="selected-day-title">EMPUXÃO MÁXIMO (PEITO & OMBRO)</h3>
-                    </div>
-                    <span class="text-xs px-3 py-1 bg-red-500/10 text-red-500 rounded-full border border-red-500/20 font-semibold uppercase">PLANEJADO</span>
-                </div>
-
-                <!-- Exercícios da Sessão com edição simulada de cargas -->
-                <div class="space-y-4">
-                    
-                    <div class="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-4">
-                        <div class="flex items-center justify-between">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between p-3 bg-zinc-900/30 border border-zinc-900 rounded-xl">
                             <div class="flex items-center space-x-3">
-                                <span class="text-xs font-telegraf text-zinc-500">01</span>
-                                <p class="text-sm font-semibold text-white">Supino Reto com Barra</p>
+                                <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+                                <div>
+                                    <span class="text-sm font-semibold text-zinc-200 block">Creatina Monohidratada</span>
+                                    <span class="text-xs text-zinc-500">Dosagem Estável Otimizada</span>
+                                </div>
                             </div>
-                            <span class="text-xs text-zinc-500">Descanso: 90s</span>
+                            <span class="text-xs font-bold text-zinc-400 bg-zinc-900 border border-zinc-800 px-2.5 py-1 rounded-md">5g • Desjejum</span>
                         </div>
-                        <div class="grid grid-cols-4 gap-2">
-                            <div class="bg-zinc-900 p-2.5 rounded-xl border border-zinc-800 text-center">
-                                <p class="text-[10px] text-zinc-500 uppercase">Série 1</p>
-                                <p class="text-xs font-bold text-white mt-1">10 reps x 80kg</p>
-                            </div>
-                            <div class="bg-zinc-900 p-2.5 rounded-xl border border-zinc-800 text-center">
-                                <p class="text-[10px] text-zinc-500 uppercase">Série 2</p>
-                                <p class="text-xs font-bold text-white mt-1">10 reps x 80kg</p>
-                            </div>
-                            <div class="bg-zinc-900 p-2.5 rounded-xl border border-zinc-800 text-center">
-                                <p class="text-[10px] text-zinc-500 uppercase">Série 3</p>
-                                <p class="text-xs font-bold text-white mt-1">8 reps x 85kg</p>
-                            </div>
-                            <div class="bg-zinc-900 p-2.5 rounded-xl border border-zinc-800 text-center">
-                                <p class="text-[10px] text-zinc-500 uppercase">Série 4</p>
-                                <p class="text-xs font-bold text-white mt-1">8 reps x 85kg</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-4">
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between p-3 bg-zinc-900/30 border border-zinc-900 rounded-xl">
                             <div class="flex items-center space-x-3">
-                                <span class="text-xs font-telegraf text-zinc-500">02</span>
-                                <p class="text-sm font-semibold text-white">Desenvolvimento Militar Halteres</p>
+                                <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+                                <div>
+                                    <span class="text-sm font-semibold text-zinc-200 block">Beta-Alanina Pure</span>
+                                    <span class="text-xs text-zinc-500">Tamponamento Intramuscular</span>
+                                </div>
                             </div>
-                            <span class="text-xs text-zinc-500">Descanso: 60s</span>
+                            <span class="text-xs font-bold text-zinc-400 bg-zinc-900 border border-zinc-800 px-2.5 py-1 rounded-md">2g • Pré-Treino</span>
                         </div>
-                        <div class="grid grid-cols-4 gap-2">
-                            <div class="bg-zinc-900 p-2.5 rounded-xl border border-zinc-800 text-center">
-                                <p class="text-[10px] text-zinc-500 uppercase">Série 1</p>
-                                <p class="text-xs font-bold text-white mt-1">10 reps x 24kg</p>
-                            </div>
-                            <div class="bg-zinc-900 p-2.5 rounded-xl border border-zinc-800 text-center">
-                                <p class="text-[10px] text-zinc-500 uppercase">Série 2</p>
-                                <p class="text-xs font-bold text-white mt-1">10 reps x 24kg</p>
-                            </div>
-                            <div class="bg-zinc-900 p-2.5 rounded-xl border border-zinc-800 text-center">
-                                <p class="text-[10px] text-zinc-500 uppercase">Série 3</p>
-                                <p class="text-xs font-bold text-white mt-1">10 reps x 24kg</p>
-                            </div>
-                            <div class="bg-zinc-900 p-2.5 rounded-xl border border-zinc-850 opacity-40 text-center">
-                                <p class="text-[10px] text-zinc-600 uppercase">Série 4</p>
-                                <p class="text-xs font-bold text-zinc-600 mt-1">-</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-4">
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between p-3 bg-zinc-900/30 border border-zinc-900 rounded-xl">
                             <div class="flex items-center space-x-3">
-                                <span class="text-xs font-telegraf text-zinc-500">03</span>
-                                <p class="text-sm font-semibold text-white">Crucifixo Inclinado no Cabo</p>
+                                <div class="w-2 h-2 rounded-full bg-zinc-600 animate-pulse"></div>
+                                <div>
+                                    <span class="text-sm font-semibold text-zinc-400 block">Whey Protein Isolado</span>
+                                    <span class="text-xs text-zinc-500">Síntese Proteica e Recuperação</span>
+                                </div>
                             </div>
-                            <span class="text-xs text-zinc-500">Descanso: 60s</span>
-                        </div>
-                        <div class="grid grid-cols-4 gap-2">
-                            <div class="bg-zinc-900 p-2.5 rounded-xl border border-zinc-800 text-center">
-                                <p class="text-[10px] text-zinc-500 uppercase">Série 1</p>
-                                <p class="text-xs font-bold text-white mt-1">12 reps x 15kg</p>
-                            </div>
-                            <div class="bg-zinc-900 p-2.5 rounded-xl border border-zinc-800 text-center">
-                                <p class="text-[10px] text-zinc-500 uppercase">Série 2</p>
-                                <p class="text-xs font-bold text-white mt-1">12 reps x 15kg</p>
-                            </div>
-                            <div class="bg-zinc-900 p-2.5 rounded-xl border border-zinc-800 text-center">
-                                <p class="text-[10px] text-zinc-500 uppercase">Série 3</p>
-                                <p class="text-xs font-bold text-white mt-1">10 reps x 20kg</p>
-                            </div>
-                            <div class="bg-zinc-900 p-2.5 rounded-xl border border-zinc-850 opacity-40 text-center">
-                                <p class="text-[10px] text-zinc-600 uppercase">Série 4</p>
-                                <p class="text-xs font-bold text-zinc-600 mt-1">-</p>
-                            </div>
+                            <span class="text-xs font-bold text-zinc-500 bg-zinc-900/40 border border-zinc-900/60 px-2.5 py-1 rounded-md">30g • Pós-Treino</span>
                         </div>
                     </div>
-
-                </div>
-
-                <div class="flex space-x-3">
-                    <button class="flex-1 bg-zinc-950 border border-zinc-800 hover:bg-zinc-900 text-white font-semibold py-3.5 rounded-xl text-xs uppercase tracking-wider transition">
-                        Editar Estrutura
-                    </button>
-                    <button class="flex-1 bg-red-600 hover:bg-red-500 text-white font-black py-3.5 rounded-xl text-xs uppercase tracking-wider transition">
-                        Iniciar Sessão
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Conteúdo: TAB EXERCÍCIOS -->
-        <div id="tab-exercicios" class="tab-content px-6 py-6 max-w-5xl mx-auto space-y-8">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h1 class="text-3xl uppercase font-telegraf text-white">REPERTÓRIO DE EXERCÍCIOS</h1>
-                    <p class="text-zinc-400 text-sm mt-1">Consulte guias de execução e distribua-os em seus treinos.</p>
                 </div>
             </div>
 
-            <!-- Pesquisa e Filtros -->
-            <div class="flex flex-col md:flex-row gap-3">
-                <div class="relative flex-1">
-                    <i data-lucide="search" class="absolute left-4 top-3.5 w-5 h-5 text-zinc-500"></i>
-                    <input type="text" placeholder="Buscar exercício por nome ou músculo..." class="w-full bg-zinc-900 border border-zinc-800 rounded-xl py-3.5 pl-12 pr-4 text-sm text-zinc-300 placeholder-zinc-500 focus:outline-none focus:border-red-500 transition">
-                </div>
-                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0">
-                    <button class="bg-red-600 text-white px-4 py-3 rounded-xl text-xs uppercase tracking-wider font-semibold whitespace-nowrap">TODOS</button>
-                    <button class="bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-white px-4 py-3 rounded-xl text-xs uppercase tracking-wider font-semibold whitespace-nowrap">PEITO</button>
-                    <button class="bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-white px-4 py-3 rounded-xl text-xs uppercase tracking-wider font-semibold whitespace-nowrap">COSTAS</button>
-                    <button class="bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-white px-4 py-3 rounded-xl text-xs uppercase tracking-wider font-semibold whitespace-nowrap">PERNAS</button>
-                    <button class="bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-white px-4 py-3 rounded-xl text-xs uppercase tracking-wider font-semibold whitespace-nowrap">OMBRO</button>
-                </div>
-            </div>
-
-            <!-- Grade de Exercícios -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                
-                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 flex space-x-4 items-start hover:border-zinc-700 transition">
-                    <div class="w-20 h-20 rounded-xl bg-zinc-950 border border-zinc-800 shrink-0 flex items-center justify-center">
-                        <i data-lucide="dumbbell" class="w-8 h-8 text-red-500"></i>
-                    </div>
-                    <div class="space-y-2 flex-1">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 font-semibold tracking-wider">PEITO</span>
-                            <span class="text-[10px] text-zinc-500 font-semibold">AVANÇADO</span>
-                        </div>
-                        <h4 class="text-base font-semibold text-white">Supino Reto com Barra</h4>
-                        <p class="text-xs text-zinc-400 leading-relaxed">Exercício multiarticular de alta demanda focado em peitoral maior, tríceps e deltoide anterior.</p>
-                    </div>
-                </div>
-
-                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 flex space-x-4 items-start hover:border-zinc-700 transition">
-                    <div class="w-20 h-20 rounded-xl bg-zinc-950 border border-zinc-800 shrink-0 flex items-center justify-center">
-                        <i data-lucide="dumbbell" class="w-8 h-8 text-red-500"></i>
-                    </div>
-                    <div class="space-y-2 flex-1">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 font-semibold tracking-wider">COSTAS</span>
-                            <span class="text-[10px] text-zinc-500 font-semibold">INTERMEDIÁRIO</span>
-                        </div>
-                        <h4 class="text-base font-semibold text-white">Puxada Alta Pronada</h4>
-                        <p class="text-xs text-zinc-400 leading-relaxed">Foco no latíssimo do dorso e redondo maior. Excelente para construir largura nas costas.</p>
-                    </div>
-                </div>
-
-                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 flex space-x-4 items-start hover:border-zinc-700 transition">
-                    <div class="w-20 h-20 rounded-xl bg-zinc-950 border border-zinc-800 shrink-0 flex items-center justify-center">
-                        <i data-lucide="dumbbell" class="w-8 h-8 text-red-500"></i>
-                    </div>
-                    <div class="space-y-2 flex-1">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 font-semibold tracking-wider">PERNAS</span>
-                            <span class="text-[10px] text-zinc-500 font-semibold">AVANÇADO</span>
-                        </div>
-                        <h4 class="text-base font-semibold text-white">Agachamento Livre Barra</h4>
-                        <p class="text-xs text-zinc-400 leading-relaxed">O exercício rei de membros inferiores. Foco completo em quadríceps, glúteos e estabilizadores do core.</p>
-                    </div>
-                </div>
-
-                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 flex space-x-4 items-start hover:border-zinc-700 transition">
-                    <div class="w-20 h-20 rounded-xl bg-zinc-950 border border-zinc-800 shrink-0 flex items-center justify-center">
-                        <i data-lucide="dumbbell" class="w-8 h-8 text-red-500"></i>
-                    </div>
-                    <div class="space-y-2 flex-1">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 font-semibold tracking-wider">BÍCEPS</span>
-                            <span class="text-[10px] text-zinc-500 font-semibold">INICIANTE</span>
-                        </div>
-                        <h4 class="text-base font-semibold text-white">Rosca Direta com Barra W</h4>
-                        <p class="text-xs text-zinc-400 leading-relaxed">A barra curvada reduz a tensão na articulação do punho, permitindo focar toda a carga nos bíceps.</p>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
-        <!-- Conteúdo: TAB PROGRESSO -->
-        <div id="tab-progresso" class="tab-content px-6 py-6 max-w-5xl mx-auto space-y-8">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h1 class="text-3xl uppercase font-telegraf text-white">MÉTRICAS & PERFORMANCE</h1>
-                    <p class="text-zinc-400 text-sm mt-1">Acompanhe estatísticas compiladas de sua jornada.</p>
-                </div>
-            </div>
-
-            <!-- Gráfico de Performance (Desenhado com SVG nativo) -->
-            <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 space-y-4">
+            <div id="tab-calendario" class="tab-content space-y-6 hidden">
                 <div class="flex items-center justify-between">
                     <div>
-                        <span class="text-xs text-zinc-400 uppercase font-semibold">Consistência Mensal</span>
-                        <h4 class="text-2xl font-telegraf text-white mt-1">88% de Frequência</h4>
+                        <h2 class="text-xl font-bold tracking-tight text-white">Cronograma Macro Semanal</h2>
+                        <p class="text-xs text-zinc-500">Distribuição estratégica das divisões de treino baseadas em sinergia muscular.</p>
                     </div>
-                    <div class="flex items-center space-x-2">
-                        <span class="w-3 h-3 rounded-full bg-red-500"></span>
-                        <span class="text-xs text-zinc-400 font-semibold uppercase">Maio - Junho</span>
-                    </div>
-                </div>
-                
-                <!-- SVG de Gráfico Dinâmico para Teste Responsivo -->
-                <div class="w-full h-48 md:h-64 pt-4">
-                    <svg viewBox="0 0 500 200" class="w-full h-full" preserveAspectRatio="none">
-                        <!-- Linhas de Grade de Fundo -->
-                        <line x1="0" y1="50" x2="500" y2="50" stroke="#1f1f22" stroke-dasharray="4" />
-                        <line x1="0" y1="100" x2="500" y2="100" stroke="#1f1f22" stroke-dasharray="4" />
-                        <line x1="0" y1="150" x2="500" y2="150" stroke="#1f1f22" stroke-dasharray="4" />
-                        
-                        <!-- Linha de Progresso Principal -->
-                        <path d="M 0,160 L 80,140 L 160,110 L 240,130 L 320,80 L 400,90 L 480,40" 
-                              fill="none" 
-                              stroke="#ef4444" 
-                              stroke-width="4" 
-                              stroke-linecap="round"
-                              stroke-linejoin="round" />
-                        
-                        <!-- Sombra Inferior do Gráfico -->
-                        <path d="M 0,160 L 80,140 L 160,110 L 240,130 L 320,80 L 400,90 L 480,40 L 480,200 L 0,200 Z" 
-                              fill="url(#gradient)" 
-                              opacity="0.15" />
-
-                        <!-- Definições para o Degradê -->
-                        <defs>
-                            <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" stop-color="#ef4444" />
-                                <stop offset="100%" stop-color="#ef4444" stop-opacity="0" />
-                            </linearGradient>
-                        </defs>
-                        
-                        <!-- Pontos de Amostragem -->
-                        <circle cy="80" cy="140" r="5" fill="#ef4444" stroke="#09090b" stroke-width="2" />
-                        <circle cx="160" cy="110" r="5" fill="#ef4444" stroke="#09090b" stroke-width="2" />
-                        <circle cx="240" cy="130" r="5" fill="#ef4444" stroke="#09090b" stroke-width="2" />
-                        <circle cx="320" cy="80" r="5" fill="#ef4444" stroke="#09090b" stroke-width="2" />
-                        <circle cx="400" cy="90" r="5" fill="#ef4444" stroke="#09090b" stroke-width="2" />
-                        <circle cx="480" cy="40" r="6" fill="#ef4444" stroke="#09090b" stroke-width="2" />
-                    </svg>
+                    <button onclick="openModal('modal-planejar-treino')" class="bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 transition px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-200 flex items-center gap-1">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Planejar Macro
+                    </button>
                 </div>
 
-                <div class="grid grid-cols-6 text-center text-[10px] text-zinc-500 font-semibold uppercase pt-2">
-                    <span>SEMANA 1</span>
-                    <span>SEMANA 2</span>
-                    <span>SEMANA 3</span>
-                    <span>SEMANA 4</span>
-                    <span>SEMANA 5</span>
-                    <span>SEMANA 6</span>
+                <div class="grid grid-cols-5 gap-2">
+                    <button id="day-seg" onclick="selectDay('seg')" class="day-btn bg-zinc-900 border border-zinc-800 p-3 rounded-xl flex flex-col items-center justify-center transition">
+                        <span class="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">SEG</span>
+                        <span class="text-sm font-bold text-zinc-300 mt-0.5">08</span>
+                    </button>
+                    <button id="day-ter" onclick="selectDay('ter')" class="day-btn bg-zinc-900 border border-red-500/50 p-3 rounded-xl flex flex-col items-center justify-center transition shadow-[0_0_10px_rgba(239,68,68,0.15)]">
+                        <span class="text-[10px] text-red-400 font-bold uppercase tracking-wider">TER</span>
+                        <span class="text-sm font-bold text-white mt-0.5">09</span>
+                    </button>
+                    <button id="day-qua" onclick="selectDay('qua')" class="day-btn bg-zinc-900 border border-zinc-800 p-3 rounded-xl flex flex-col items-center justify-center transition">
+                        <span class="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">QUA</span>
+                        <span class="text-sm font-bold text-zinc-300 mt-0.5">10</span>
+                    </button>
+                    <button id="day-qui" onclick="selectDay('qui')" class="day-btn bg-zinc-900 border border-zinc-800 p-3 rounded-xl flex flex-col items-center justify-center transition">
+                        <span class="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">QUI</span>
+                        <span class="text-sm font-bold text-zinc-300 mt-0.5">11</span>
+                    </button>
+                    <button id="day-sex" onclick="selectDay('sex')" class="day-btn bg-zinc-900 border border-zinc-800 p-3 rounded-xl flex flex-col items-center justify-center transition">
+                        <span class="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">SEX</span>
+                        <span class="text-sm font-bold text-zinc-300 mt-0.5">12</span>
+                    </button>
+                </div>
+
+                <div class="bg-zinc-950 border border-zinc-900 rounded-2xl p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-zinc-900 pb-4">
+                        <span id="selected-day-title" class="text-base font-bold text-zinc-200 tracking-tight">EMPUXÃO MÁXIMO (PEITO & OMBRO)</span>
+                        <span class="text-xs text-zinc-500 font-semibold">Ordem do Dia: 01</span>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="p-3.5 bg-zinc-900/20 border border-zinc-900 rounded-xl flex items-center justify-between">
+                            <div>
+                                <span class="text-xs text-zinc-500 font-bold tracking-wider block">EXERCÍCIO DE BASE 01</span>
+                                <span class="text-sm font-bold text-white mt-0.5 block">Supino Reto com Barra Longa</span>
+                            </div>
+                            <span class="text-xs text-zinc-400 font-semibold bg-zinc-900 px-2.5 py-1 rounded-md border border-zinc-800">4x • 6-8 Reps</span>
+                        </div>
+                        <div class="p-3.5 bg-zinc-900/20 border border-zinc-900 rounded-xl flex items-center justify-between">
+                            <div>
+                                <span class="text-xs text-zinc-500 font-bold tracking-wider block">EXERCÍCIO DE BASE 02</span>
+                                <span class="text-sm font-bold text-white mt-0.5 block">Desenvolvimento Militar Halteres</span>
+                            </div>
+                            <span class="text-xs text-zinc-400 font-semibold bg-zinc-900 px-2.5 py-1 rounded-md border border-zinc-800">4x • 8-10 Reps</span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Grade de Métricas Físicas Secundárias -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 flex items-center justify-between">
-                    <div>
-                        <span class="text-[10px] text-zinc-500 uppercase font-semibold">Peso Corporal Médio</span>
-                        <h4 class="text-2xl font-telegraf text-white mt-1">78.4 <span class="text-xs text-zinc-500">KG</span></h4>
-                        <p class="text-xs text-red-500 mt-1 font-medium">-1.2kg nas últimas 4 semanas</p>
+            <div id="tab-exercicios" class="tab-content space-y-4 hidden">
+                <h2 class="text-xl font-bold tracking-tight text-white">Biblioteca de Exercícios Homologados</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-zinc-950 border border-zinc-900 p-4 rounded-xl flex items-center justify-between">
+                        <div>
+                            <span class="text-sm font-bold text-white block">Agachamento Livre High Bar</span>
+                            <span class="text-xs text-zinc-500">Grupamento: Quadríceps / Cadeia Posterior</span>
+                        </div>
+                        <span class="text-[10px] font-bold text-red-400 border border-red-500/20 bg-red-950/20 px-2.5 py-1 rounded-md">Membros Inferiores</span>
                     </div>
-                    <i data-lucide="scale" class="w-8 h-8 text-zinc-700"></i>
-                </div>
-
-                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 flex items-center justify-between">
-                    <div>
-                        <span class="text-[10px] text-zinc-500 uppercase font-semibold">Porcentual de Gordura</span>
-                        <h4 class="text-2xl font-telegraf text-white mt-1">11.8 <span class="text-xs text-zinc-500">% BF</span></h4>
-                        <p class="text-xs text-zinc-500 mt-1">Meta final de BF: 10%</p>
+                    <div class="bg-zinc-950 border border-zinc-900 p-4 rounded-xl flex items-center justify-between">
+                        <div>
+                            <span class="text-sm font-bold text-white block">Levantamento Terra Convencional</span>
+                            <span class="text-xs text-zinc-500">Grupamento: Full Body / Core</span>
+                        </div>
+                        <span class="text-[10px] font-bold text-purple-400 border border-purple-500/20 bg-purple-950/20 px-2.5 py-1 rounded-md">Cadeia Posterior</span>
                     </div>
-                    <i data-lucide="percent" class="w-8 h-8 text-zinc-700"></i>
                 </div>
             </div>
+
+            <div id="tab-metricas" class="tab-content space-y-4 hidden">
+                <h2 class="text-xl font-bold tracking-tight text-white">Métricas Analíticas Históricas</h2>
+                <div class="bg-zinc-950 border border-zinc-900 rounded-2xl p-6 text-center text-zinc-500 text-sm py-12">
+                    <i data-lucide="bar-chart-3" class="w-8 h-8 text-zinc-700 mx-auto mb-3"></i>
+                    Sincronização analítica estruturada ativa. Gráficos de dispersão e volume de tonelagem serão renderizados via backend dinâmico.
+                </div>
+            </div>
+
         </div>
 
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-zinc-950/80 backdrop-blur-lg border-t border-zinc-900 px-4 py-2 flex justify-around items-center z-50">
+            <button onclick="switchTab('hoje')" class="nav-item-mobile flex flex-col items-center space-y-1 text-red-500">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Hoje</span>
+            </button>
+            <button onclick="switchTab('calendario')" class="nav-item-mobile flex flex-col items-center space-y-1 text-zinc-500 hover:text-white transition">
+                <i data-lucide="calendar" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Cronograma</span>
+            </button>
+            <button onclick="switchTab('exercicios')" class="nav-item-mobile flex flex-col items-center space-y-1 text-zinc-500 hover:text-white transition">
+                <i data-lucide="dumbbell" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Exercícios</span>
+            </button>
+            <button onclick="switchTab('metricas')" class="nav-item-mobile flex flex-col items-center space-y-1 text-zinc-500 hover:text-white transition">
+                <i data-lucide="trending-up" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Métricas</span>
+            </button>
+        </nav>
     </main>
 
-    <!-- Mobile Bottom Tab Navigation -->
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-zinc-950/90 backdrop-blur-md border-t border-zinc-800 py-3 px-6 flex justify-between items-center z-40">
-        <button onclick="switchTab('dashboard')" id="nav-dash-mb" class="nav-item-mobile flex flex-col items-center space-y-1 text-red-500">
-            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
-            <span class="text-[9px] uppercase font-semibold tracking-wider">Hoje</span>
-        </button>
-        <button onclick="switchTab('cronograma')" id="nav-crono-mb" class="nav-item-mobile flex flex-col items-center space-y-1 text-zinc-500 hover:text-white transition">
-            <i data-lucide="calendar" class="w-5 h-5"></i>
-            <span class="text-[9px] uppercase font-semibold tracking-wider">Calendário</span>
-        </button>
-        <button onclick="switchTab('exercicios')" id="nav-exer-mb" class="nav-item-mobile flex flex-col items-center space-y-1 text-zinc-500 hover:text-white transition">
-            <i data-lucide="dumbbell" class="w-5 h-5"></i>
-            <span class="text-[9px] uppercase font-semibold tracking-wider">Exercícios</span>
-        </button>
-        <button onclick="switchTab('progresso')" id="nav-prog-mb" class="nav-item-mobile flex flex-col items-center space-y-1 text-zinc-500 hover:text-white transition">
-            <i data-lucide="trending-up" class="w-5 h-5"></i>
-            <span class="text-[9px] uppercase font-semibold tracking-wider">Métricas</span>
-        </button>
-    </nav>
-
-    <!-- Modal: Criar Treino Mockup -->
-    <div id="modal-novo-treino" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-md p-6 space-y-6">
-            <div class="flex items-center justify-between">
-                <h3 class="text-xl font-telegraf text-white uppercase">PLANEJAR NOVA SESSÃO</h3>
-                <button onclick="closeModal('modal-novo-treino')" class="text-zinc-500 hover:text-white">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <!-- Formulários do Mockup -->
-            <div class="space-y-4">
+    <div id="modal-executar-treino" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-zinc-950 border border-zinc-900 rounded-2xl w-full max-w-md p-6 relative overflow-hidden">
+            <h3 class="text-lg font-bold text-white tracking-tight mb-2 flex items-center gap-2">
+                <i data-lucide="play-circle" class="text-red-500 w-5 h-5"></i> Fechar Log de Treino Diário
+            </h3>
+            <p class="text-xs text-zinc-400 mb-4">Insira os consolidados computados para sincronização de tonelagem.</p>
+            <div class="space-y-3">
                 <div>
-                    <label class="text-xs uppercase font-semibold text-zinc-400 block mb-1.5">Identificação do Treino</label>
-                    <input type="text" placeholder="Ex: SESSÃO C - COSTAS & BÍCEPS" class="w-full bg-zinc-950 border border-zinc-850 rounded-xl py-3 px-4 text-sm text-zinc-300 placeholder-zinc-600 focus:outline-none focus:border-red-500 transition">
+                    <label class="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Duração Total (Minutos)</label>
+                    <input type="number" value="45" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500">
                 </div>
-
                 <div>
-                    <label class="text-xs uppercase font-semibold text-zinc-400 block mb-1.5">Músculos Foco</label>
-                    <div class="grid grid-cols-3 gap-2">
-                        <button class="bg-zinc-950 border border-zinc-850 hover:border-red-500/50 p-2 text-xs rounded-lg text-zinc-400 transition">PEITORAL</button>
-                        <button class="bg-zinc-950 border border-zinc-850 hover:border-red-500/50 p-2 text-xs rounded-lg text-zinc-400 transition">MEMBROS INF</button>
-                        <button class="bg-zinc-950 border border-zinc-850 hover:border-red-500/50 p-2 text-xs rounded-lg text-zinc-400 transition">COSTAS</button>
-                    </div>
+                    <label class="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Gasto Calórico Estimado (kcal)</label>
+                    <input type="number" value="500" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500">
                 </div>
-
                 <div>
-                    <label class="text-xs uppercase font-semibold text-zinc-400 block mb-1.5">Data Sugerida</label>
-                    <input type="date" class="w-full bg-zinc-950 border border-zinc-850 rounded-xl py-3 px-4 text-sm text-zinc-300 focus:outline-none focus:border-red-500 transition">
+                    <label class="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Tonelagem Estimada Movida (kg)</label>
+                    <input type="number" value="2500" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500">
                 </div>
             </div>
-
-            <div class="flex space-x-3 pt-2">
-                <button onclick="closeModal('modal-novo-treino')" class="flex-1 bg-zinc-950 hover:bg-zinc-850 border border-zinc-800 text-zinc-400 font-semibold py-3 rounded-xl text-xs uppercase transition">
-                    Cancelar
-                </button>
-                <button onclick="closeModal('modal-novo-treino')" class="flex-1 bg-red-600 hover:bg-red-500 text-white font-black py-3 rounded-xl text-xs uppercase transition">
-                    Confirmar Planejamento
-                </button>
+            <div class="flex space-x-2 mt-6">
+                <button onclick="closeModal('modal-executar-treino')" class="flex-1 bg-zinc-900 text-zinc-300 border border-zinc-800 font-semibold py-2.5 rounded-xl text-xs transition hover:bg-zinc-800">Cancelar</button>
+                <button onclick="closeModal('modal-executar-treino')" class="flex-1 bg-red-600 text-white font-bold py-2.5 rounded-xl text-xs transition hover:bg-red-700">Submeter Log</button>
             </div>
         </div>
     </div>
 
-    <!-- Scripts de Interação -->
+    <div id="modal-suplemento" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-zinc-950 border border-zinc-900 rounded-2xl w-full max-w-md p-6 relative overflow-hidden">
+            <h3 class="text-lg font-bold text-white tracking-tight mb-2 flex items-center gap-2">
+                <i data-lucide="pill" class="text-emerald-500 w-5 h-5"></i> Ingestão de Suplementação Customizada
+            </h3>
+            <p class="text-xs text-zinc-400 mb-4">Adicione uma substância ao histórico de consumo diário estável.</p>
+            <div class="space-y-3">
+                <div>
+                    <label class="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Substância</label>
+                    <input type="text" placeholder="Ex: Whey Proteína Isolada" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Dosagem</label>
+                        <input type="text" placeholder="Ex: 30g, 5g" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Momento do Dia</label>
+                        <input type="text" placeholder="Ex: Pós-Treino" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+            </div>
+            <div class="flex space-x-2 mt-6">
+                <button onclick="closeModal('modal-suplemento')" class="flex-1 bg-zinc-900 text-zinc-300 border border-zinc-800 font-semibold py-2.5 rounded-xl text-xs transition hover:bg-zinc-800">Fechar</button>
+                <button onclick="closeModal('modal-suplemento')" class="flex-1 bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs transition hover:bg-emerald-700">Validar Ingestão</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-planejar-treino" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-zinc-950 border border-zinc-900 rounded-2xl w-full max-w-md p-6 relative overflow-hidden">
+            <h3 class="text-lg font-bold text-white tracking-tight mb-2 flex items-center gap-2">
+                <i data-lucide="calendar" class="text-red-500 w-5 h-5"></i> Inserir Macro Divisão de Treino
+            </h3>
+            <p class="text-xs text-zinc-400 mb-4">Adicione uma nova alocação ao banco de dados estruturado do cronograma.</p>
+            <div class="space-y-3">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Dia da Semana</label>
+                        <select class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500">
+                            <option value="SEG">Segunda</option>
+                            <option value="TER">Terça</option>
+                            <option value="QUA">Quarta</option>
+                            <option value="QUI">Quinta</option>
+                            <option value="SEX">Sexta</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Ordem (Prioridade)</label>
+                        <input type="number" value="1" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Nome da Divisão / Identificador</label>
+                    <input type="text" placeholder="Ex: SESSÃO C - COSTAS & BÍCEPS" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Foco Muscular Alvo</label>
+                    <input type="text" placeholder="Ex: Dorsais, Bíceps, Core" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500">
+                </div>
+            </div>
+            <div class="flex space-x-2 mt-6">
+                <button onclick="closeModal('modal-planejar-treino')" class="flex-1 bg-zinc-900 text-zinc-300 border border-zinc-800 font-semibold py-2.5 rounded-xl text-xs transition hover:bg-zinc-800">Recusar</button>
+                <button onclick="closeModal('modal-planejar-treino')" class="flex-1 bg-red-600 text-white font-bold py-2.5 rounded-xl text-xs transition hover:bg-red-700">Salvar Alocação</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // Inicialização dos Ícones Lucide
         lucide.createIcons();
@@ -833,7 +465,7 @@ body:active::-webkit-scrollbar-thumb {
         });
 
         async function obterDadosDashboard() {
-            if (sysEndpoint === "https://script.google.com/macros/s/AKfycbwgwU9P3nghkjIzdBlLmIvgo6GqRvCMLCKZi422fmmTvmU0SULkhQ04ViymTPYkXyVp/exec" || sysEndpoint === "") return;
+            if (sysEndpoint === "") return;
             try {
                 const response = await fetch(`${sysEndpoint}?sid=${appVersion}&acao=obter_dashboard_hoje`);
                 const json = await response.json();
@@ -841,16 +473,23 @@ body:active::-webkit-scrollbar-thumb {
                 if (json.status === "sucesso") {
                     const dados = json.dados;
                     
-                    // Atualiza Streak
+                    // Atualiza Streak procurando dinamicamente
                     if (dados.perfil && dados.perfil.streak_dias !== undefined) {
-                        const streakEl = document.querySelector('span.text-red-500.font-black');
-                        if (streakEl) streakEl.innerText = `${dados.perfil.streak_dias} DIAS`;
+                        const spans = document.querySelectorAll('span');
+                        spans.forEach(span => {
+                            if (span.textContent.includes('STREAK:')) {
+                                span.innerHTML = `<i data-lucide="flame" class="w-4 h-4 text-red-500"></i>STREAK: ${dados.perfil.streak_dias} DIAS`;
+                            }
+                        });
+                        lucide.createIcons();
                     }
                     
                     // Atualiza Hidratação do Banco
-                    estadoApp.aguaConsumida = dados.agua.consumido || 0;
-                    estadoApp.metaAgua = dados.agua.meta || 3000;
-                    atualizarInterfaceAgua();
+                    if (dados.agua) {
+                        estadoApp.aguaConsumida = Number(dados.agua.consumido) || 0;
+                        estadoApp.metaAgua = Number(dados.agua.meta) || 3000;
+                        atualizarInterfaceAgua();
+                    }
 
                     // Atualiza Treino do Dia na UI se houver correspondência
                     if (dados.treino_hoje && dados.treino_hoje.length > 0) {
@@ -894,7 +533,7 @@ body:active::-webkit-scrollbar-thumb {
             estadoApp.aguaConsumida += amount;
             atualizarInterfaceAgua();
 
-            if (sysEndpoint === "https://script.google.com/macros/s/AKfycbzVG1aVaCJT-0O_MQJcZVKNgomBg81wgw43F9q2CBoGnT8OMlk0lS9JsGp3GRVs2zIs/exec" || sysEndpoint === "") return;
+            if (sysEndpoint === "") return;
 
             try {
                 await fetch(sysEndpoint, {
@@ -916,7 +555,7 @@ body:active::-webkit-scrollbar-thumb {
             estadoApp.aguaConsumida = 0;
             atualizarInterfaceAgua();
 
-            if (sysEndpoint === "https://script.google.com/macros/s/AKfycbzVG1aVaCJT-0O_MQJcZVKNgomBg81wgw43F9q2CBoGnT8OMlk0lS9JsGp3GRVs2zIs/exec" || sysEndpoint === "") return;
+            if (sysEndpoint === "") return;
 
             try {
                 await fetch(sysEndpoint, {
@@ -936,9 +575,10 @@ body:active::-webkit-scrollbar-thumb {
         function atualizarInterfaceAgua() {
             const percentage = Math.min(Math.round((estadoApp.aguaConsumida / estadoApp.metaAgua) * 100), 100);
             
-            const textoStatus = document.getElementById('water-status');
-            if (textoStatus) {
-                textoStatus.innerText = `${estadoApp.aguaConsumida}ml / ${estadoApp.metaAgua}ml`;
+            // Corrige para atualizar o ID correto da interface do METRIC (water-count)
+            const textoContador = document.getElementById('water-count');
+            if (textoContador) {
+                textoContador.innerHTML = `${(estadoApp.aguaConsumida / 1000).toFixed(1)} <span class="text-xs text-zinc-500">/ ${(estadoApp.metaAgua / 1000).toFixed(1)} L</span>`;
             }
             
             const textoPercent = document.getElementById('water-percentage');
