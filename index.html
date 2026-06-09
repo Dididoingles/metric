@@ -818,7 +818,7 @@ body:active::-webkit-scrollbar-thumb {
         lucide.createIcons();
 
         // PARÂMETROS E DIRETRIZES DE SESSÃO DO SISTEMA
-        const sysEndpoint = "https://script.google.com/macros/s/AKfycbwylWthG9MUIL0qve4Fq58ZHC7J7gipTDj2qQLHGW2xJ_3_-De36ux-oCMKsHl45CLb/exec"; 
+        const sysEndpoint = "https://script.google.com/macros/s/AKfycbwgwU9P3nghkjIzdBlLmIvgo6GqRvCMLCKZi422fmmTvmU0SULkhQ04ViymTPYkXyVp/exec"; 
         const appVersion = "METRIC_SESSION_UUID_X987234_PROD"; // Chave camuflada de sincronização
 
         // Estado global da aplicação
@@ -833,7 +833,7 @@ body:active::-webkit-scrollbar-thumb {
         });
 
         async function obterDadosDashboard() {
-            if (sysEndpoint === "URL_DO_SEU_WEB_APP_AQUI" || sysEndpoint === "") return;
+            if (sysEndpoint === "https://script.google.com/macros/s/AKfycbwgwU9P3nghkjIzdBlLmIvgo6GqRvCMLCKZi422fmmTvmU0SULkhQ04ViymTPYkXyVp/exec" || sysEndpoint === "") return;
             try {
                 const response = await fetch(`${sysEndpoint}?sid=${appVersion}&acao=obter_dashboard_hoje`);
                 const json = await response.json();
